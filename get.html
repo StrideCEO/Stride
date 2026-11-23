@@ -219,11 +219,16 @@
       var isRunners = document.documentElement.getAttribute('data-aud') === 'runners';
 
       // App Store Connect campaign name (letters, numbers, _ and -, at most 30).
-      // Coach ads always use coaches_appstore_nov26. Runner ads use their own
-      // campaign name, so installs show up under it in App Store Connect.
+      // Coach ads always use coaches_appstore_nov26. Runner ads use their campaign
+      // name plus the ad name (utm_content), e.g. runners_dec26_ad2, so installs
+      // show up per ad in App Store Connect. The campaign prefix keeps an "ad2"
+      // in December apart from any later campaign's ad2.
       var ct = 'coaches_appstore_nov26';
       if (isRunners) {
-        ct = (params.get('utm_campaign') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30) || 'runners_nov26';
+        var clean = function (v) { return (v || '').replace(/[^A-Za-z0-9_-]/g, ''); };
+        var camp = clean(params.get('utm_campaign')) || 'runners_nov26';
+        var adName = clean(params.get('utm_content'));
+        ct = (adName ? camp + '_' + adName : camp).slice(0, 30);
       }
       var STORE_URL = 'https://apps.apple.com/app/apple-store/id6746232026?pt=127850192&ct=' + ct + '&mt=8';
 
